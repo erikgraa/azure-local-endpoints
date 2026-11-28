@@ -64,6 +64,31 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v5
 
+  # Decides whether a push to main is relevant to the image. Scheduled and manual runs always build; pushes build only
+  # when something that ends up in the image (or its tooling) changed, so docs-only merges do not publish a version.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.filter.outputs.image }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: filter
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          build=true
+          if [ "$EVENT" = push ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            if git diff --name-only "$BEFORE" "$GITHUB_SHA" | grep -Eq '^(site/|src/|json/|docker/|Dockerfile|\.dockerignore|package(-lock)?\.json|scripts/smoke-test-image\.sh|\.github/workflows/update\.yml)'; then
+              build=true
+            else
+              build=false
+            fi
+          fi
+          echo "image=$build" >> "$GITHUB_OUTPUT"
+          echo "Build image: $build"
   # Bakes the freshly exported data into a self-contained image. It runs after the export/commit job, on main only
   # (the scheduled run, manual runs and merges), so the image always contains the newest committed data.
   image:
@@ -136,3 +161,26 @@ jobs:
             DATA_UPDATED=${{ steps.meta.outputs.data }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  # Removes old image versions after a successful publish (policy in src/retention.js, documented in the README).
+  # It deletes nothing when the package listing or manifest information is incomplete.
+  prune:
+    needs: image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: container-image
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Prune old image versions
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/prune-ghcr.js --apply
