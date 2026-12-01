@@ -162,7 +162,7 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  # Removes old image versions after a successful publish (policy in src/retention.js, documented in the README).
+  # Removes old image versions after a successful publish (policy in src/retention.js, documented in docs/container.md).
   # It deletes nothing when the package listing or manifest information is incomplete.
   prune:
     needs: image

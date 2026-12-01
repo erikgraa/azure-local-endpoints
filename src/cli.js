@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { loadScopes, findScope } from './endpoints.js';
+import { ROOT, loadScopes, findScope } from './endpoints.js';
 import { generators, getGenerator } from './generators/index.js';
 
 const HELP = `azlocal-endpoints - browse Azure Local endpoints and generate firewall Terraform
@@ -24,6 +24,7 @@ Options:
       --source-address <a> Source address/object (default any)
       --provider-major <n> Provider major line for vendors that support several (Palo Alto: 2 default, 1 legacy)
   -o, --out <dir>         Write generated files to a directory instead of stdout
+  -v, --version           Print the tool version
 `;
 
 const { values, positionals } = parseArgs({
@@ -39,7 +40,8 @@ const { values, positionals } = parseArgs({
     'provider-major': { type: 'string' },
     'source-address': { type: 'string' },
     out: { type: 'string', short: 'o' },
-    help: { type: 'boolean', short: 'h' }
+    help: { type: 'boolean', short: 'h' },
+    version: { type: 'boolean', short: 'v' }
   }
 });
 
@@ -59,7 +61,9 @@ function pickScope(scopes, name) {
 }
 
 const [cmd, ...rest] = positionals;
-if (!cmd || values.help) {
+if (values.version) {
+  console.log(JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version);
+} else if (!cmd || values.help) {
   console.log(HELP);
 } else if (cmd === 'scopes') {
   const scopes = loadScopes();
