@@ -1,5 +1,5 @@
 // Builds the static site (UI + anonymous JSON API + pre-generated Terraform) into ./dist
-import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, loadScopes } from './endpoints.js';
 import { generators, variantsOf, variantKey } from './generators/index.js';
@@ -19,6 +19,11 @@ cpSync(join(ROOT, 'site'), DIST, { recursive: true });
 cpSync(join(ROOT, 'src', 'generators'), join(DIST, 'generators'), { recursive: true });
 cpSync(join(ROOT, 'src', 'export.js'), join(DIST, 'export.js'));
 cpSync(join(ROOT, 'src', 'notes.js'), join(DIST, 'notes.js'));
+
+// The tool version (package.json) is shown in the UI header and in the API index.
+const { version } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
+const indexHtml = join(DIST, 'index.html');
+writeFileSync(indexHtml, readFileSync(indexHtml, 'utf8').replaceAll('__AZL_VERSION__', version));
 
 const scopes = loadScopes();
 const generated = new Date().toISOString();
@@ -45,6 +50,7 @@ write('api/v1/providers.json', {
 });
 
 write('api/v1/index.json', {
+  version,
   generated,
   vendors: generators.map((g) => ({
     id: g.id, name: g.name, description: g.description,

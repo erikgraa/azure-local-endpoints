@@ -6,135 +6,229 @@
 <link id="icon-dark" rel="icon" type="image/svg+xml" href="favicon-dark.svg" media="(prefers-color-scheme: dark)">
 <link id="icon-light" rel="icon" type="image/svg+xml" href="favicon-light.svg" media="(prefers-color-scheme: light)">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Browse Azure Local firewall endpoints and generate Terraform for Palo Alto and Cisco firewalls.">
+<meta name="description" content="Browse Azure Local firewall endpoints and generate Terraform for Palo Alto, Cisco, Fortinet, Check Point and NSX firewalls.">
 <style>
-  :root{
-    --bg:#0a0e1a;--panel:#131a2c;--panel2:#18213a;--line:#263353;--text:#e8edf8;--mute:#8d9bbd;
-    --accent:#4aa3ff;--accent2:#8b7bff;--ok:#3ecf8e;--warn:#f5b84a;--fire:#f5834a;
-    --grad:linear-gradient(135deg,#4aa3ff,#8b7bff 60%,#f5834a);
-    --zebra:rgba(24,33,58,.45);--hover:rgba(74,163,255,.1);--rowline:rgba(38,51,83,.6);--shadow:rgba(0,0,0,.35);
-    --linkbg:rgba(19,26,44,.6);--code:#9fd1ff;--tagbg:#22304d;
-    --dep:#8cc4ff;--post:#b6abff;--warnfg:#f5b84a;--okfg:#3ecf8e;--portfg:#ffa57a;--chipl:75%;
-    color-scheme:dark;
-  }
-  [data-theme=light]{
-    --bg:#f4f7fc;--panel:#ffffff;--panel2:#eef3fb;--line:#d5deee;--text:#16203a;--mute:#5b6b8c;
-    --accent:#1c7ed6;--zebra:rgba(230,238,250,.55);--hover:rgba(28,126,214,.08);--rowline:rgba(190,203,226,.7);--shadow:rgba(40,60,100,.12);
-    --linkbg:rgba(255,255,255,.8);--code:#0b5cad;--tagbg:#e3eaf7;
-    --dep:#0b5cad;--post:#5b3fd1;--warnfg:#9a6400;--okfg:#0a7a4a;--portfg:#b8430f;--chipl:30%;
-    color-scheme:light;
-  }
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{margin:0;font:14px/1.5 Inter,system-ui,Segoe UI,sans-serif;color:var(--text);min-height:100vh;
-    background:radial-gradient(900px 500px at 8% -10%,rgba(74,163,255,.18),transparent 60%),
-               radial-gradient(800px 500px at 100% 0%,rgba(139,123,255,.16),transparent 60%),
-               radial-gradient(700px 400px at 50% 110%,rgba(245,131,74,.08),transparent 60%),var(--bg);
-    background-attachment:fixed}
-  a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
-  .wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+:root{
+  --bg:#060914;--glass:rgba(14,20,38,.72);--glass2:rgba(22,30,54,.75);--line:rgba(120,145,210,.16);--line2:rgba(120,145,210,.3);
+  --text:#e9eefb;--mute:#93a0bf;--faint:#5f6c8c;
+  --blue:#4aa3ff;--violet:#9b7bff;--pink:#ff5fa8;--orange:#ff9b57;--green:#3ee0a0;--yellow:#ffc857;--cyan:#38e1ff;
+  --grad:linear-gradient(120deg,#38e1ff,#4aa3ff 30%,#9b7bff 65%,#ff5fa8);
+  --code:#8fd0ff;--codebg:rgba(4,7,16,.85);--hover:rgba(74,163,255,.07);--sh:0 20px 60px rgba(0,0,0,.45);
+  --chipL:62%;--aurora:.55;
+  color-scheme:dark;
+}
+[data-theme=light]{
+  --bg:#eef2fb;--glass:rgba(255,255,255,.78);--glass2:rgba(245,248,255,.85);--line:rgba(60,80,130,.14);--line2:rgba(60,80,130,.26);
+  --text:#141c33;--mute:#56627f;--faint:#8a95ae;
+  --blue:#1872e0;--violet:#6a45e0;--pink:#d6337f;--orange:#c45a10;--green:#0c9a63;--yellow:#a87400;--cyan:#0a8db0;
+  --code:#0b5cad;--codebg:rgba(248,250,255,.9);--hover:rgba(24,114,224,.05);--sh:0 16px 40px rgba(40,60,110,.12);
+  --chipL:48%;--aurora:.35;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font:13.5px/1.5 Inter,"Segoe UI Variable","Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+body::before{content:"";position:fixed;inset:-25%;z-index:-2;opacity:var(--aurora);filter:blur(70px);pointer-events:none;
+  background:radial-gradient(35% 30% at 15% 20%,#2a7bff,transparent 70%),radial-gradient(30% 30% at 85% 10%,#8a5cff,transparent 70%),
+             radial-gradient(30% 35% at 70% 90%,#ff4f9a,transparent 70%),radial-gradient(25% 25% at 25% 85%,#18d1c0,transparent 70%);
+  animation:drift 28s ease-in-out infinite alternate}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 10%,transparent 70%);opacity:.5}
+@keyframes drift{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(4%,-3%) rotate(8deg)}}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+button,input,select{font:inherit;color:inherit}
+code,pre,.mono{font-family:"Cascadia Code","JetBrains Mono",Consolas,ui-monospace,monospace}
+.glass{background:var(--glass);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%)}
 
-  header{padding:28px 0 8px}
-  .top{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-  .logo{width:64px;height:64px;filter:drop-shadow(0 6px 18px rgba(74,163,255,.35));transition:.2s}
-  .home{display:inline-flex;border-radius:16px}
-  .home:hover .logo{transform:scale(1.06);filter:drop-shadow(0 6px 22px rgba(74,163,255,.6))}
-  .home:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-  .logo-light{display:none}
-  [data-theme=light] .logo-dark{display:none}
-  [data-theme=light] .logo-light{display:block}
-  [data-theme=light] .logo{filter:drop-shadow(0 4px 12px rgba(40,60,100,.25))}
-  h1{margin:0;font-size:30px;letter-spacing:-.02em;line-height:1.1;
-    background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .tag-line{color:var(--mute);margin:4px 0 0}
-  .links{margin-left:auto;display:flex;gap:10px}
-  .links a{padding:7px 14px;border:1px solid var(--line);border-radius:99px;background:var(--linkbg);color:var(--text);font-size:13px;backdrop-filter:blur(6px)}
-  .links a:hover{border-color:var(--accent);text-decoration:none}
+/* Top bar */
+.bar{display:flex;align-items:center;gap:16px;padding:10px 20px;border-bottom:1px solid var(--line);position:relative;z-index:5}
+.bar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--grad);opacity:.6}
+.home{display:flex;align-items:center;gap:10px;color:var(--text)}
+.home:hover{text-decoration:none}
+.home img{width:34px;height:34px;filter:drop-shadow(0 0 14px rgba(74,163,255,.55));transition:.25s}
+.home:hover img{transform:rotate(-8deg) scale(1.08)}
+.logo-light{display:none}[data-theme=light] .logo-dark{display:none}[data-theme=light] .logo-light{display:block}
+h1{margin:0;font-size:17px;font-weight:750;letter-spacing:-.02em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.scope{display:flex;align-items:center;gap:8px;padding:4px 6px 4px 12px;border:1px solid var(--line2);border-radius:99px;background:var(--glass2)}
+.scope span{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.scope select{background:transparent;border:0;font-weight:650;padding:3px 4px;cursor:pointer;max-width:200px}
+.scope select:focus{outline:none}
+.scope option,.scope optgroup{background:var(--bg)}
+.fresh{color:var(--mute);font-size:12px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 var(--green);animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(62,224,160,.6)}70%{box-shadow:0 0 0 8px rgba(62,224,160,0)}100%{box-shadow:0 0 0 0 rgba(62,224,160,0)}}
+.bar .right{margin-left:auto;display:flex;gap:6px}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--mute);padding:5px 12px;border-radius:99px;cursor:pointer;font-size:12.5px;white-space:nowrap}
+.ghost:hover{color:var(--text);border-color:var(--blue);text-decoration:none;box-shadow:0 0 16px rgba(74,163,255,.25)}
 
-  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:22px 0 6px}
-  .stat{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:14px 16px;position:relative;overflow:hidden}
-  .stat::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--c,var(--accent))}
-  .stat b{display:block;font-size:26px;letter-spacing:-.02em}
-  .stat span{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+/* Layout */
+.app{--outw:520px;flex:1;display:grid;grid-template-columns:262px minmax(0,1fr) var(--outw);min-height:0;gap:14px;padding:14px}
+.pane{border:1px solid var(--line);border-radius:16px;min-height:0;box-shadow:var(--sh);overflow:hidden}
+aside.pane{overflow:auto;padding:16px 14px}
 
-  .tabs{display:inline-flex;gap:4px;margin:20px 0 18px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
-  .tab{padding:8px 18px;cursor:pointer;color:var(--mute);border-radius:9px;font-weight:600;transition:.15s}
-  .tab:hover{color:var(--text)}
-  .tab.active{color:#06101f;background:var(--grad);box-shadow:0 4px 16px rgba(74,163,255,.3)}
-  main{display:none}main.active{display:block}
+/* Filters */
+.fg{margin-bottom:20px}
+.fg h4{margin:0 0 8px;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);display:flex;justify-content:space-between;align-items:center}
+.fg h4 button{background:none;border:0;color:var(--blue);font-size:11.5px;letter-spacing:0;text-transform:none;cursor:pointer;padding:0;font-weight:600}
+.seg{display:flex;background:var(--glass2);border:1px solid var(--line);border-radius:10px;padding:3px;position:relative}
+.seg button{flex:1;border:0;background:transparent;padding:5px 6px;border-radius:7px;cursor:pointer;color:var(--mute);font-size:12.5px;white-space:nowrap;transition:.15s}
+.seg button:hover{color:var(--text)}
+.seg button.on{color:#fff;font-weight:650;background:linear-gradient(120deg,var(--blue),var(--violet));box-shadow:0 4px 14px rgba(74,163,255,.35)}
+.switch{display:flex;gap:11px;align-items:flex-start;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--glass2);cursor:pointer;transition:.2s}
+.switch:has(input:checked){border-color:rgba(62,224,160,.5);box-shadow:0 0 0 3px rgba(62,224,160,.1),0 0 24px rgba(62,224,160,.15)}
+.switch input{position:absolute;opacity:0;pointer-events:none}
+.sw{flex:none;width:34px;height:19px;border-radius:99px;background:var(--line2);position:relative;transition:.2s;margin-top:1px}
+.sw::after{content:"";position:absolute;width:15px;height:15px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.switch input:checked+.sw{background:linear-gradient(120deg,var(--green),var(--cyan))}
+.switch input:checked+.sw::after{left:17px}
+.switch input:focus-visible+.sw{outline:2px solid var(--blue);outline-offset:2px}
+.switch b{display:block;font-weight:650;font-size:13px}
+.switch small{color:var(--mute);font-size:11.5px;line-height:1.4;display:block;margin-top:2px}
+.facet{display:flex;align-items:center;gap:9px;padding:5px 8px;border-radius:8px;cursor:pointer;user-select:none;transition:.12s;position:relative}
+.facet:hover{background:var(--hover)}
+.facet input{position:absolute;opacity:0;pointer-events:none}
+.facet .box{flex:none;width:15px;height:15px;border-radius:5px;border:1.5px solid var(--c,var(--line2));display:grid;place-items:center;transition:.15s}
+.facet input:checked~.box{background:var(--c,var(--blue));box-shadow:0 0 10px var(--c,var(--blue))}
+.facet input:checked~.box::after{content:"";width:7px;height:4px;border:2px solid #0b1020;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.facet input:focus-visible~.box{outline:2px solid var(--blue);outline-offset:2px}
+.facet .lbl{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.facet .n{color:var(--faint);font-size:11.5px;font-variant-numeric:tabular-nums;padding:0 6px;border-radius:99px;background:var(--glass2)}
+.facet.zero{opacity:.4}
 
-  .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
-  input,select{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:9px 12px;border-radius:10px;font:inherit;transition:.15s}
-  input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(74,163,255,.2)}
-  input[type=search]{flex:1;min-width:240px;padding-left:36px;
-    background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238d9bbd' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l4 4'/%3E%3C/svg%3E") 12px center no-repeat}
-  input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;padding:0}
-  button{background:var(--grad);color:#06101f;border:0;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;transition:.15s}
-  button:hover{filter:brightness(1.1);transform:translateY(-1px)}
-  button.sec{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+/* Main */
+main.pane{display:flex;flex-direction:column;background:transparent;border:0;box-shadow:none}
+.head{padding:2px 2px 12px}
+.search{position:relative}
+.search input{width:100%;padding:11px 44px 11px 40px;border:1px solid var(--line2);border-radius:12px;background:var(--glass);backdrop-filter:blur(14px);font-size:14px;transition:.2s}
+.search input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(74,163,255,.15),0 0 30px rgba(74,163,255,.2)}
+.search svg{position:absolute;z-index:1;left:14px;top:50%;transform:translateY(-50%);color:var(--mute)}
+.search kbd{position:absolute;z-index:1;right:12px;top:50%;transform:translateY(-50%);font:11px "Cascadia Code",monospace;color:var(--faint);border:1px solid var(--line2);border-radius:5px;padding:1px 6px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:9px 12px;position:relative;overflow:hidden}
+.stat::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 0% 0%,var(--c),transparent 60%);opacity:.14}
+.stat b{display:block;font-size:22px;font-weight:750;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--c)}
+.stat span{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.07em}
+.mix{display:flex;height:6px;border-radius:99px;overflow:hidden;margin-top:12px;background:var(--glass2);gap:2px}
+.mix i{display:block;height:100%;transition:width .35s ease;min-width:0}
+.mix i:hover{filter:brightness(1.3)}
+.tools{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;color:var(--mute)}
+.tools .sp{flex:1}
+.tools button{background:none;border:0;color:var(--blue);cursor:pointer;padding:0;font-size:12px;font-weight:600}
+.list{flex:1;overflow:auto;padding:0 4px 30px 2px;scroll-padding-top:40px}
 
-  .chipbar{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12.5px}
-  .chipbar .hint{margin-left:auto;font-size:12px}
-  button.mini{padding:3px 12px;font-size:12px;border-radius:99px}
-  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-  .chip{padding:4px 12px 4px 10px;border:1px solid var(--line);border-radius:99px;cursor:pointer;color:var(--mute);user-select:none;font-size:12.5px;transition:.15s;background:transparent}
-  .chip::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:1px;background:hsl(var(--h) 62% 60%);opacity:.45}
-  .chip:hover{border-color:var(--accent);color:var(--text)}
-  .chip.on{background:rgba(74,163,255,.13);border-color:rgba(74,163,255,.5);color:var(--text)}
-  .chip.on::before{opacity:1}
-  .fresh{margin:-4px 0 12px;color:var(--mute);font-size:12.5px}
-  .fresh b{color:var(--text);font-weight:600}
-  .count{color:var(--mute);margin:0 0 10px}
+.grp{margin-top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--sh);position:relative}
+.grp::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c);box-shadow:0 0 14px var(--c)}
+.grp-h{display:flex;align-items:center;gap:10px;padding:9px 14px 9px 16px;cursor:pointer;user-select:none;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 14%,transparent),transparent 60%)}
+.grp-h .chev{color:var(--faint);transition:.2s;width:12px;font-size:11px}
+.grp.closed .chev{transform:rotate(-90deg)}
+.grp.closed .rows{display:none}
+.grp-h b{font-weight:650}
+.grp-h .n{color:var(--mute);font-size:11.5px;font-variant-numeric:tabular-nums}
+.grp-h .meter{flex:1;max-width:120px;height:4px;border-radius:99px;background:var(--line);overflow:hidden;margin-left:auto}
+.grp-h .meter i{display:block;height:100%;background:var(--c);border-radius:99px;transition:width .3s}
+.ck{appearance:none;flex:none;width:16px;height:16px;border-radius:5px;border:1.5px solid var(--line2);margin:0;cursor:pointer;display:grid;place-items:center;transition:.15s;background:transparent}
+.ck:checked,.ck:indeterminate{background:var(--c,var(--blue));border-color:var(--c,var(--blue))}
+.ck:checked::after{content:"";width:7px;height:4px;border:2px solid #0b1020;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.ck:indeterminate::after{content:"";width:8px;height:2px;background:#0b1020;border-radius:2px}
+.ck:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.row{display:grid;grid-template-columns:18px 78px minmax(0,1fr) auto;gap:12px;padding:9px 14px 9px 16px;border-top:1px solid var(--line);align-items:start;transition:background .12s}
+.row:hover{background:var(--hover)}
+.row.off .main,.row.off .meta,.row.off .pcol{opacity:.42}
+.pcol{display:flex;flex-direction:column;gap:3px;align-items:stretch}
+.pcol .b.port{display:flex;justify-content:space-between;align-items:baseline;gap:4px;padding:1px 7px;font-size:12px}
+.pcol .b.port small{font-size:9.5px;text-transform:uppercase;opacity:.65;letter-spacing:.04em}
+.b.port.tcp{color:var(--cyan);border-color:color-mix(in srgb,var(--cyan) 35%,transparent);background:color-mix(in srgb,var(--cyan) 8%,transparent)}
+.pproto{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint)}
+.row .ck{margin-top:2px}
+.ep{display:flex;align-items:center;gap:8px;min-width:0}
+.ep code{color:var(--code);font-size:13px;overflow-wrap:anywhere;min-width:0}
+.cp{opacity:0;border:0;background:transparent;color:var(--faint);cursor:pointer;padding:0 5px;border-radius:5px;font-size:12px;flex:none}
+.row:hover .cp,.cp:focus-visible{opacity:1}.cp:hover{color:var(--blue);background:rgba(74,163,255,.12)}
+.note{color:var(--mute);font-size:12.5px;margin-top:2px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;white-space:pre-line}
+.row.open .note,.row:hover .note{-webkit-line-clamp:unset}
+.meta{display:flex;gap:5px;align-items:center;justify-content:flex-end;flex-wrap:wrap;max-width:300px}
+.b{font-size:11px;padding:1px 8px;border-radius:99px;white-space:nowrap;font-weight:600;border:1px solid transparent;line-height:1.6}
+.b.port{border-color:var(--line2);font-family:"Cascadia Code",Consolas,monospace;font-weight:500;color:var(--text)}
+.b.udp{color:var(--orange);border-color:color-mix(in srgb,var(--orange) 45%,transparent);background:color-mix(in srgb,var(--orange) 12%,transparent)}
+.b.dep{color:var(--blue);background:color-mix(in srgb,var(--blue) 15%,transparent)}
+.b.post{color:var(--violet);background:color-mix(in srgb,var(--violet) 16%,transparent)}
+.b.wild{color:var(--yellow);background:color-mix(in srgb,var(--yellow) 15%,transparent)}
+.b.gw{color:var(--green);background:color-mix(in srgb,var(--green) 14%,transparent)}
+.b.direct{color:var(--pink);border-color:color-mix(in srgb,var(--pink) 40%,transparent)}
+.empty{padding:70px 20px;text-align:center;color:var(--mute)}
+.empty b{display:block;font-size:34px;margin-bottom:6px}
 
-  .tablewrap{border:1px solid var(--line);border-radius:14px;overflow:auto;background:var(--panel);max-height:70vh;box-shadow:0 10px 40px var(--shadow)}
-  table{width:100%;border-collapse:collapse}
-  th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--rowline);vertical-align:top}
-  th{font-size:11.5px;text-transform:uppercase;color:var(--mute);letter-spacing:.07em;position:sticky;top:0;background:var(--panel2);z-index:1}
-  tbody tr:nth-child(even) td{background:var(--zebra)}
-  tbody tr:hover td{background:var(--hover)}
-  td.comp{white-space:nowrap}
-  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:hsl(var(--h) 62% 60%)}
-  code{font-family:Consolas,ui-monospace,monospace;color:var(--code);word-break:break-all}
-  .tag{font-size:11px;padding:2px 9px;border-radius:99px;background:var(--tagbg);margin-right:4px;white-space:nowrap;display:inline-block}
-  .tag.dep{background:rgba(74,163,255,.18);color:var(--dep)}
-  .tag.post{background:rgba(139,123,255,.2);color:var(--post)}
-  .tag.wild{background:rgba(245,184,74,.18);color:var(--warnfg)}
-  .tag.ok{background:rgba(62,207,142,.16);color:var(--okfg)}
-  .tag.port{background:rgba(245,131,74,.16);color:var(--portfg);font-family:Consolas,monospace}
-  .tag.udp{background:rgba(245,131,74,.28)}
-  .mute{color:var(--mute)}
-  td.notes{color:var(--mute);font-size:13px;min-width:260px;max-width:380px;white-space:pre-line;word-break:break-word}
+/* Export panel */
+.out{display:flex;flex-direction:column;position:relative;overflow:visible}
+.grip{position:absolute;left:-12px;top:0;bottom:0;width:10px;cursor:col-resize;z-index:5;display:flex;align-items:center;justify-content:center;touch-action:none}
+.grip::after{content:'';width:4px;height:44px;border-radius:4px;background:var(--line);transition:background .15s,height .15s}
+.grip:hover::after,.grip.drag::after{background:var(--grad);height:88px}
+body.resizing{cursor:col-resize;user-select:none}
+.ver{font:600 11px/1 ui-monospace,SFMono-Regular,Consolas,monospace;padding:4px 7px;border-radius:999px;border:1px solid var(--line);color:var(--mute);text-decoration:none}
+.ver:hover{color:var(--text,inherit);border-color:var(--violet)}
+.out-h{padding:14px 16px 0;display:flex;align-items:baseline;gap:8px}
+.out-h h3{margin:0;font-size:15px;font-weight:700}
+.out-h .cnt{font-size:12px;color:var(--mute)}
+.out-h .cnt b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:14px}
+.out-sub{margin:2px 16px 10px;color:var(--mute);font-size:12px}
+.tabs{display:flex;gap:4px;padding:0 12px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:transparent;padding:8px 10px;cursor:pointer;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px;font-weight:550}
+.tabs button:hover{color:var(--text)}
+.tabs button.on{color:var(--text);border-image:var(--grad) 1;border-bottom:2px solid}
+.cfg{padding:12px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;border-bottom:1px solid var(--line)}
+.cfg[hidden]{display:none}
+.cfg label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--mute)}
+.cfg .full{grid-column:1/-1}
+.cfg input,.cfg select{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--glass2);color:var(--text);font-size:13px;width:100%}
+.cfg input:focus,.cfg select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(74,163,255,.15)}
+.cfg option{background:var(--bg)}
+.vendors{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;grid-column:1/-1}
+.vendors button{position:relative;border:1px solid var(--line);background:var(--glass2);border-radius:10px;padding:8px 4px 6px;cursor:pointer;font-size:10.5px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;transition:.15s;overflow:hidden}
+.vendors button b{font-size:14px;color:var(--text);font-weight:800;letter-spacing:-.02em}
+.vendors button:hover{border-color:var(--line2);transform:translateY(-1px)}
+.vendors button.on{border-color:transparent;background:linear-gradient(var(--glass2),var(--glass2)) padding-box,var(--grad) border-box;color:var(--text);box-shadow:0 6px 20px rgba(155,123,255,.25)}
+.vendors button.on b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vdesc{grid-column:1/-1;margin:0;color:var(--mute);font-size:11.5px}
+details.adv{grid-column:1/-1}
+details.adv summary{cursor:pointer;color:var(--mute);font-size:12px}
+details.adv summary:hover{color:var(--text)}
+details.adv .inner{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.codetools{display:flex;align-items:center;gap:8px;padding:7px 16px;font-size:12px;color:var(--mute);border-bottom:1px solid var(--line);background:var(--codebg)}
+.codetools .dots{display:flex;gap:5px}.codetools .dots i{width:9px;height:9px;border-radius:50%;background:#ff5f57}.codetools .dots i:nth-child(2){background:#febc2e}.codetools .dots i:nth-child(3){background:#28c840}
+.codetools .fn{font-family:"Cascadia Code",Consolas,monospace;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.codetools .sp{flex:1}
+pre{margin:0;flex:1;min-height:0;overflow:auto;padding:14px 16px;background:var(--codebg);font-size:12.5px;line-height:1.6;color:var(--text);tab-size:2}
+.t-k{color:#ff7ab6}.t-s{color:#9ee6a0}.t-c{color:#6d7a9c;font-style:italic}.t-a{color:#8fc8ff}.t-n{color:#ffb86b}
+[data-theme=light] .t-k{color:#c4246a}[data-theme=light] .t-s{color:#14783d}[data-theme=light] .t-c{color:#7a849c}[data-theme=light] .t-a{color:#0b5cad}[data-theme=light] .t-n{color:#b25000}
+.foot{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line);align-items:center}
+.btn{border:1px solid var(--line2);background:var(--glass2);padding:7px 14px;border-radius:10px;cursor:pointer;font-weight:600;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:var(--blue);transform:translateY(-1px)}
+.btn.primary{border:0;background:var(--grad);color:#081020;box-shadow:0 6px 22px rgba(155,123,255,.35)}
+.btn.primary:hover{filter:brightness(1.1)}
+.foot .sp{flex:1}
+.disc{font-size:11px;color:var(--faint);padding:0 16px 12px;line-height:1.5}
 
-  .gen{display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start}
-  @media(max-width:860px){.gen{grid-template-columns:1fr}}
-  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:18px}
-  .card h3{margin:0 0 12px;font-size:12px;text-transform:uppercase;color:var(--mute);letter-spacing:.08em}
-  .card label{display:block;margin:12px 0 5px;color:var(--mute);font-size:12px}
-  .card select,.card input{width:100%}
-  pre{margin:0;background:#070a14;border:1px solid var(--line);border-radius:14px;padding:18px;overflow:auto;max-height:640px;font:13px/1.55 Consolas,ui-monospace,monospace;color:#cfe3ff;box-shadow:0 10px 40px rgba(0,0,0,.35)}
-  .k{color:#c792ea}.s{color:#a5e075}.c{color:#5f6c8c;font-style:italic}.r{color:#82aaff}
-  .actions{display:flex;gap:8px;margin-bottom:10px;align-items:center}
-  .note{color:var(--mute);font-size:12px;margin-top:12px}
-  .pill{display:inline-block;background:rgba(74,163,255,.15);color:var(--accent);border-radius:99px;padding:2px 10px;font-size:12px}
-  footer{color:var(--mute);font-size:12.5px;text-align:center;padding:30px 0 40px}
-  footer.disclaimer{margin-top:34px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--panel);line-height:1.6;text-align:left}
-  footer.disclaimer strong{color:var(--text)}
-  footer.disclaimer span{display:block;margin-top:6px}
-  .links button{padding:7px 14px;border:1px solid var(--line);border-radius:99px;background:var(--linkbg);color:var(--text);font-size:13px;font-weight:500}
-  .cp{padding:0 6px;margin-left:6px;border-radius:6px;background:transparent;color:var(--mute);border:1px solid var(--line);font-size:12px;font-weight:400;opacity:.5}
-  tr:hover .cp{opacity:1}
-  .cp:hover{color:var(--accent);transform:none}
-  @media(max-width:700px){
-    .hide-sm{display:none}
-    h1{font-size:22px}
-    .logo{width:48px;height:48px}
-    .links{margin-left:0;width:100%}
-    .wrap{padding:0 14px}
-    input[type=search],.toolbar select,.toolbar button{flex:1 1 100%}
-    th,td{padding:8px 10px}
-    td.comp{white-space:normal}
-    .tab{padding:8px 12px}
-  }
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;padding:8px 16px;border-radius:99px;background:var(--grad);color:#081020;font-weight:700;font-size:12.5px;transition:.25s;pointer-events:none;box-shadow:0 10px 30px rgba(155,123,255,.4);z-index:20}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:1250px){.app{--outw:430px;grid-template-columns:230px minmax(0,1fr) var(--outw)}.vendors button{font-size:0}.vendors button b{font-size:13px}}
+@media(max-width:1050px){
+  body{overflow:auto;display:block}
+  .app{display:flex;flex-direction:column}
+  .pane,.list{overflow:visible}
+  aside.pane{overflow:visible}
+  pre{max-height:520px}
+  .fresh,.grip{display:none}
+}
+@media(max-width:640px){
+  .bar{flex-wrap:wrap;gap:10px;padding:10px 12px}.bar .right{margin-left:0}
+  .app{padding:10px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .row{grid-template-columns:18px minmax(0,1fr)}.pcol{grid-column:2;grid-row:2;flex-direction:row}.meta{grid-column:2;justify-content:flex-start}
+  .vendors{grid-template-columns:repeat(3,1fr)}
+}
 </style>
 <script>
 try { document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); }
@@ -152,87 +246,92 @@ window.applyIcon();
 </script>
 </head>
 <body>
-<div class="wrap">
-<header>
-  <div class="top">
-    <a class="home" href="./" title="Back to the start page" aria-label="Azure Local Endpoints home"><img class="logo logo-dark" src="favicon-dark.svg" alt=""><img class="logo logo-light" src="favicon-light.svg" alt=""></a>
-    <div>
-      <h1>Azure Local Endpoints</h1>
-      <p class="tag-line">Browse the required firewall endpoints and generate Terraform for your firewall.</p>
-    </div>
-    <div class="links">
-      <button id="theme" title="Toggle light/dark theme">◐ Theme</button>
-      <a href="api/v1/index.json">API</a>
-      <a href="https://github.com/erikgraa/azure-local-endpoints">GitHub</a>
-    </div>
-  </div>
-  <div class="stats">
-    <div class="stat" style="--c:var(--accent)"><b id="s-scopes">–</b><span>Regions &amp; OEMs</span></div>
-    <div class="stat" style="--c:var(--accent2)"><b id="s-eps">–</b><span>Endpoints in scope</span></div>
-    <div class="stat" style="--c:var(--ok)"><b id="s-sel">–</b><span>Selected</span></div>
-    <div class="stat" style="--c:var(--fire)"><b id="s-built">–</b><span>Data built</span></div>
+<header class="bar glass">
+  <a class="home" href="./" aria-label="Azure Local Endpoints home"><img class="logo-dark" src="favicon-dark.svg" alt=""><img class="logo-light" src="favicon-light.svg" alt=""><h1>Azure Local Endpoints</h1></a>
+  <a class="ver" href="https://github.com/erikgraa/azure-local-endpoints/releases" title="Tool version">v__AZL_VERSION__</a>
+  <label class="scope"><span>Scope</span><select id="scope" aria-label="Region or OEM"></select></label>
+  <div class="fresh"><span class="pulse"></span><span id="fresh"></span></div>
+  <div class="right">
+    <button class="ghost" id="theme" title="Toggle light/dark theme">◐ Theme</button>
+    <a class="ghost" href="api/v1/index.json">API</a>
+    <a class="ghost" href="https://github.com/erikgraa/azure-local-endpoints">GitHub</a>
   </div>
 </header>
 
-<div class="tabs">
-  <div class="tab active" data-t="browse">Browse endpoints</div>
-  <div class="tab" data-t="gen">Generate firewall config</div>
-</div>
-
-<main id="browse" class="active">
-  <div class="toolbar">
-    <input type="search" id="q" placeholder="Search URL, component, notes…">
-    <select id="scope"></select>
-    <select id="phase"><option value="">Required for: any</option></select>
-    <select id="arc"><option value="">Arc gateway: any</option><option value="yes">Arc gateway: supported</option><option value="no">Arc gateway: not supported</option></select>
-    <button class="sec" id="link" title="Copy a link that restores this exact selection, filters and Terraform settings">🔗 Share selection</button>
-    <button class="sec" id="csv" title="Export the shown and ticked endpoints">⬇ CSV</button>
-    <button class="sec" id="json" title="Export the shown and ticked endpoints">⬇ JSON</button>
-  </div>
-  <div class="chipbar">
-    <span class="mute">Components</span>
-    <button class="sec mini" id="c-all" title="Show all components">All</button>
-    <button class="sec mini" id="c-none" title="Hide all components">None</button>
-    <span class="mute hint">click = toggle · double-click = only this</span>
-  </div>
-  <div class="chips" id="chips"></div>
-  <p class="count" id="count"></p>
-  <p class="fresh" id="fresh"></p>
-  <div class="tablewrap">
-  <table>
-    <thead><tr><th><input type="checkbox" id="all" checked></th><th>Component</th><th>Endpoint</th><th>Port</th><th>Required for</th><th class="hide-sm">Arc GW</th><th class="hide-sm">Notes</th></tr></thead>
-    <tbody id="rows"></tbody>
-  </table>
-  </div>
-</main>
-
-<main id="gen">
-  <div class="gen">
-    <div class="card">
-      <h3>Options</h3>
-      <label>Firewall vendor</label><select id="vendor"></select>
-      <div id="variantbox" hidden><label>Provider version</label><select id="variant"></select></div>
-      <p class="note" id="vdesc" style="margin-top:6px"></p>
-      <label>Rule name prefix</label><input id="prefix" value="azlocal">
-      <label>Source zone</label><input id="szone" value="trust">
-      <label>Destination zone</label><input id="dzone" value="untrust">
-      <label>Source address / object</label><input id="saddr" value="any">
-      <p class="note"><span class="pill" id="selnote"></span></p>
-      <p class="note">Uses the scope and the endpoints shown and ticked in the Browse tab; filters apply. Generation runs in your browser.</p>
+<div class="app">
+  <aside class="pane glass" aria-label="Filters">
+    <div class="fg">
+      <h4>Required for</h4>
+      <div class="seg" id="stage" role="group">
+        <button class="on" data-v="">All</button><button data-v="Deployment">Deploy</button><button data-v="Post deployment">Post-deploy</button>
+      </div>
     </div>
-    <div>
-      <div class="actions"><button id="copy">Copy</button><button class="sec" id="dl">Download .tf</button><span class="note" id="fn" style="margin:0"></span></div>
-      <pre id="code"></pre>
+    <div class="fg">
+      <h4>Arc gateway</h4>
+      <label class="switch"><input type="checkbox" id="gw"><span class="sw"></span>
+        <span><b>I use Arc gateway</b><small>Hide endpoints the gateway proxies; show only what still needs a direct firewall rule.</small></span></label>
     </div>
-  </div>
-</main>
+    <div class="fg">
+      <h4>Ports <button id="pAll">toggle all</button></h4>
+      <div id="ports"></div>
+    </div>
+    <div class="fg">
+      <h4>Components <button id="cAll">toggle all</button></h4>
+      <div id="comps"></div>
+    </div>
+  </aside>
 
-<footer class="disclaimer" role="contentinfo">
-  <strong>Community-driven, unofficial tool.</strong> Not affiliated with, endorsed by, or sponsored by Microsoft. Azure and Azure Local are trademarks of Microsoft Corporation.
-  <span>Data comes from Microsoft's public <a href="https://learn.microsoft.com/en-us/azure/azure-local/concepts/firewall-requirements">Azure Local firewall documentation</a> and <a href="https://github.com/Azure/AzureStack-Tools/tree/master/HCI">AzureStack-Tools</a>, rebuilt nightly. Always verify the generated rules against the official documentation before deploying. Provided as-is, without warranty.</span>
-  <span><a href="https://github.com/erikgraa/azure-local-endpoints">GitHub repository</a> · demo site</span>
-</footer>
+  <main class="pane">
+    <div class="head">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="5"/><path d="M11 11l4 4"/></svg>
+        <input id="q" type="search" placeholder="Search hostname, component or note…" aria-label="Search endpoints">
+        <kbd>/</kbd>
+      </div>
+      <div class="stats">
+        <div class="stat glass" style="--c:var(--cyan)"><b id="nShown">–</b><span>Shown</span></div>
+        <div class="stat glass" style="--c:var(--violet)"><b id="nSel">–</b><span>Selected</span></div>
+        <div class="stat glass" style="--c:var(--pink)"><b id="nDirect">–</b><span>Direct rules</span></div>
+        <div class="stat glass" style="--c:var(--yellow)"><b id="nWild">–</b><span>Wildcards</span></div>
+      </div>
+      <div class="mix" id="mix" title="Selected endpoints by component"></div>
+      <div class="tools"><span id="count"></span><span class="sp"></span><button id="selAll">Select all shown</button>·<button id="selNone">Clear</button>·<button id="expand">Collapse all</button></div>
+    </div>
+    <div class="list" id="list"></div>
+  </main>
+
+  <section class="pane glass out" aria-label="Export">
+    <div class="grip" id="grip" role="separator" aria-orientation="vertical" aria-label="Resize export pane" tabindex="0" title="Drag to resize · double-click to reset"></div>
+    <div class="out-h"><h3>Export</h3><span class="cnt"><b id="outN">0</b> endpoints</span></div>
+    <p class="out-sub">Generated live in your browser from the shown, ticked endpoints.</p>
+    <div class="tabs" id="fmt" role="tablist">
+      <button class="on" data-v="tf">Terraform</button><button data-v="hosts">Host list</button><button data-v="csv">CSV</button><button data-v="json">JSON</button>
+    </div>
+    <div class="cfg" id="cfg">
+      <div class="vendors" id="vendors"></div>
+      <p class="vdesc" id="vdesc"></p>
+      <label>Rule name prefix<input id="prefix" value="azlocal"></label>
+      <label>Source address / object<input id="saddr" value="any"></label>
+      <details class="adv"><summary>Zones &amp; provider version</summary>
+        <div class="inner">
+          <label>Source zone<input id="szone" value="trust"></label>
+          <label>Destination zone<input id="dzone" value="untrust"></label>
+          <label class="full" id="variantbox" hidden>Provider version<select id="variant"></select></label>
+        </div>
+      </details>
+    </div>
+    <div class="codetools"><span class="dots"><i></i><i></i><i></i></span><span class="fn" id="fn"></span><span class="sp"></span><span id="lines"></span></div>
+    <pre id="code" tabindex="0"></pre>
+    <div class="foot">
+      <button class="btn primary" id="copy">Copy</button>
+      <button class="btn" id="dl">Download</button>
+      <span class="sp"></span>
+      <button class="btn" id="share" title="Copy a link that restores this exact selection, filters and settings">🔗 Share</button>
+    </div>
+    <div class="disc"><b>Unofficial community tool</b>, not affiliated with Microsoft. Data from the public <a id="src" href="https://learn.microsoft.com/en-us/azure/azure-local/concepts/firewall-requirements">Azure Local firewall requirements</a>, rebuilt nightly. Verify rules before deploying.</div>
+  </section>
 </div>
+<div class="toast" id="toast"></div>
 
 <script type="module">
 import { generators, variantsOf } from './generators/index.js';
@@ -242,226 +341,279 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 // Pages serves data with max-age=600; revalidate so a fresh deploy is visible immediately.
 const getJson = async (url) => (await fetch(url, { cache: 'no-cache' })).json();
 const index = await getJson('api/v1/index.json');
-// Provider versions resolved at build time (one per supported major line); without them the generators use pinned defaults.
 const providerVersions = await getJson('api/v1/providers.json')
   .then((d) => Object.fromEntries(Object.entries(d.providers).flatMap(([id, p]) =>
     Object.entries(p.majors).filter(([, m]) => m.resolved).map(([major, m]) => [`${id}@${major}`, m.resolved]))))
   .catch(() => ({}));
-let scope, selected = new Set(), visible = [];
 
-// Each component gets its own hue; the golden angle keeps neighbouring (alphabetical) components visually apart.
-let hues = new Map();
-const hue = (s) => hues.get(s) ?? 0;
-const highlight = (t) => esc(t).replace(/(#.*$)|(&quot;.*?&quot;)|\b(resource|variable|provider|terraform|required_providers)\b/gm,
-  (m, c, s, k) => c ? `<span class="c">${c}</span>` : s ? `<span class="s">${s}</span>` : `<span class="k">${k}</span>`);
+const ABBR = { paloalto: 'PAN', cisco: 'FMC', nsx: 'NSX', fortinet: 'FGT', checkpoint: 'CP' };
+const st = { scope: null, comps: [], on: new Set(), sel: new Set(), stage: '', arc: '', ports: new Set(), allPorts: [], q: '', fmt: 'tf', vendor: generators[0].id, closed: new Set() };
+let visible = [], hues = new Map(), out = { files: [] };
+const gwOk = (e) => /^yes/i.test(e.arcGateway);
+const portKeys = (e) => e.ports.map((p) => `${e.protocol}/${p}`);
+const PORT_NAMES = { 'tcp/80': 'HTTP', 'tcp/443': 'HTTPS', 'udp/123': 'NTP' };
+const short = (c) => c.replace(/^Azure Local /, '').replace(/^Microsoft /, '');
+const col = (c) => `hsl(${hues.get(c) ?? 200} 85% var(--chipL))`;
 
-$('s-scopes').textContent = index.scopes.length;
-$('s-built').textContent = index.generated.slice(0, 10);
-$('scope').innerHTML = ['region', 'oem'].map((t) =>
-  `<optgroup label="${t === 'region' ? 'Regions' : 'OEM vendors'}">${index.scopes.filter((s) => s.type === t)
-    .map((s) => `<option value="${s.type}/${s.name}">${s.name} (${s.count})</option>`).join('')}</optgroup>`).join('');
-$('vendor').innerHTML = generators.map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
+let toastT;
+const toast = (msg) => { $('toast').textContent = msg; $('toast').classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('show'), 1400); };
 
+$('scope').innerHTML = ['region', 'oem'].map((t) => `<optgroup label="${t === 'region' ? 'Azure regions' : 'Hardware OEM'}">` +
+  index.scopes.filter((s) => s.type === t).map((s) => `<option value="${s.type}/${s.name}">${s.name} · ${s.count}</option>`).join('') + '</optgroup>').join('');
+$('vendors').innerHTML = generators.map((g) => `<button data-v="${g.id}" title="${esc(g.name)}"><b>${ABBR[g.id] ?? esc(g.name.slice(0, 3).toUpperCase())}</b>${esc(g.name.split(' (')[0])}</button>`).join('');
+
+// Restore state from the URL hash (same format as before, so old shared links keep working).
 const [hashScope, hashQuery = ''] = location.hash.slice(1).split('?');
 let initParams = new URLSearchParams(hashQuery);
 const wanted = decodeURIComponent(hashScope);
 $('scope').value = [...$('scope').options].some((o) => o.value === wanted) ? wanted : 'region/westeurope';
-
-// Generator settings and the active tab are scope independent, so restore them right away.
-const defaultsUi = { v: generators[0].id, p: 'azlocal', sz: 'trust', dz: 'untrust', sa: 'any' };
-const uiFields = { v: 'vendor', p: 'prefix', sz: 'szone', dz: 'dzone', sa: 'saddr' };
-for (const [k, id] of Object.entries(uiFields)) {
-  const val = initParams.get(k);
-  if (val && (k !== 'v' || generators.some((g) => g.id === val))) $(id).value = val;
-}
-// Vendors with variants (e.g. Palo Alto provider 1.x / 2.x) get a second dropdown; the default variant is not written to links.
+const defaultsUi = { p: 'azlocal', sz: 'trust', dz: 'untrust', sa: 'any' };
+const uiFields = { p: 'prefix', sz: 'szone', dz: 'dzone', sa: 'saddr' };
+for (const [k, id] of Object.entries(uiFields)) if (initParams.get(k)) $(id).value = initParams.get(k);
+if (generators.some((g) => g.id === initParams.get('v'))) st.vendor = initParams.get('v');
+if (['hosts', 'csv', 'json'].includes(initParams.get('f'))) st.fmt = initParams.get('f');
+const gen = () => generators.find((g) => g.id === st.vendor);
 function refreshVariants(wantedId) {
-  const g = generators.find((x) => x.id === $('vendor').value);
-  const vs = variantsOf(g).filter((v) => v.id);
+  const vs = variantsOf(gen()).filter((v) => v.id);
   $('variantbox').hidden = vs.length < 2;
   $('variant').innerHTML = vs.map((v) => `<option value="${v.id}">${esc(v.name)}</option>`).join('');
   $('variant').value = vs.some((v) => v.id === wantedId) ? wantedId : (vs.find((v) => v.default)?.id ?? '');
 }
 refreshVariants(initParams.get('pv'));
-const showTab = (name) => {
-  document.querySelectorAll('.tab,main').forEach((e) => e.classList.remove('active'));
-  document.querySelector(`.tab[data-t="${name}"]`).classList.add('active');
-  $(name).classList.add('active');
-};
-if (initParams.get('t') === 'gen') showTab('gen');
 
 // Endpoint ids are numeric; encode them as ranges ("3-5.9") to keep shared links short.
 const toRanges = (nums) => {
-  const out = [];
-  let s = null, last = null;
-  const flush = () => { if (s !== null) out.push(s === last ? `${s}` : `${s}-${last}`); };
-  for (const n of nums) {
-    if (s !== null && n === last + 1) last = n;
-    else { flush(); s = last = n; }
-  }
-  flush();
-  return out.join('.');
+  const res = []; let s = null, last = null;
+  const flush = () => { if (s !== null) res.push(s === last ? `${s}` : `${s}-${last}`); };
+  for (const n of nums) { if (s !== null && n === last + 1) last = n; else { flush(); s = last = n; } }
+  flush(); return res.join('.');
 };
 const fromRanges = (str) => str.split('.').filter(Boolean).flatMap((part) => {
   const [a, b = a] = part.split('-').map(Number);
   return Number.isInteger(a) && Number.isInteger(b) && b >= a && b - a < 10000 ? Array.from({ length: b - a + 1 }, (_, i) => String(a + i)) : [];
 });
 
-// Keeps the whole view (scope, filters, selection, generator settings) in the URL hash so it can be shared.
 function writeHash() {
   const p = new URLSearchParams();
-  if ($('q').value) p.set('q', $('q').value);
-  if ($('phase').value) p.set('phase', $('phase').value);
-  if ($('arc').value) p.set('arc', $('arc').value);
-  const chips = [...$('chips').children];
-  const offNames = chips.filter((c) => !c.classList.contains('on')).map((c) => c.textContent);
-  const onNames = chips.filter((c) => c.classList.contains('on')).map((c) => c.textContent);
-  // Whichever list is shorter keeps the link compact (an empty "on=" means no component is shown).
+  if (st.q) p.set('q', $('q').value);
+  if (st.stage) p.set('phase', st.stage);
+  if (st.arc) p.set('arc', st.arc);
+  const np = st.allPorts.filter((k) => !st.ports.has(k));
+  if (np.length) p.set('np', np.join('.'));
+  const offNames = st.comps.filter((c) => !st.on.has(c)), onNames = st.comps.filter((c) => st.on.has(c));
   if (offNames.length && offNames.length > onNames.length) p.set('on', onNames.join('|'));
   else if (offNames.length) p.set('off', offNames.join('|'));
-  const nums = (pick) => scope.endpoints.filter((e) => pick(e)).map((e) => Number(e.id)).filter(Number.isInteger).sort((a, b) => a - b);
-  const deselected = toRanges(nums((e) => !selected.has(e.id)));
-  if (deselected) {
-    const only = toRanges(nums((e) => selected.has(e.id)));
-    if (deselected.length <= only.length) p.set('x', deselected); else p.set('o', only);
-  }
+  const nums = (pick) => st.scope.endpoints.filter(pick).map((e) => Number(e.id)).filter(Number.isInteger).sort((a, b) => a - b);
+  const deselected = toRanges(nums((e) => !st.sel.has(e.id)));
+  if (deselected) { const only = toRanges(nums((e) => st.sel.has(e.id))); if (deselected.length <= only.length) p.set('x', deselected); else p.set('o', only); }
+  if (st.vendor !== generators[0].id) p.set('v', st.vendor);
   for (const [k, id] of Object.entries(uiFields)) if ($(id).value && $(id).value !== defaultsUi[k]) p.set(k, $(id).value);
-  const dv = variantsOf(generators.find((x) => x.id === $('vendor').value)).find((v) => v.default);
+  const dv = variantsOf(gen()).find((v) => v.default);
   if (!$('variantbox').hidden && $('variant').value !== dv?.id) p.set('pv', $('variant').value);
-  if ($('gen').classList.contains('active')) p.set('t', 'gen');
+  if (st.fmt !== 'tf') p.set('f', st.fmt);
   const qs = p.toString();
   history.replaceState(null, '', `#${$('scope').value}${qs ? `?${qs}` : ''}`);
 }
 
 async function loadScope() {
   const s = index.scopes.find((x) => `${x.type}/${x.name}` === $('scope').value);
-  scope = await getJson(s.url);
-  const p = initParams;
-  initParams = new URLSearchParams();
+  $('list').innerHTML = '<div class="empty">Loading…</div>';
+  st.scope = await getJson(s.url);
+  const p = initParams; initParams = new URLSearchParams();
+  const eps = st.scope.endpoints;
+  st.comps = [...new Set(eps.map((e) => e.component))].sort();
+  // Golden-angle hues keep neighbouring (alphabetical) components visually apart.
+  hues = new Map(st.comps.map((c, i) => [c, Math.round((i * 137.508 + 195) % 360)]));
   const off = new Set((p.get('off') || '').split('|').filter(Boolean));
   const onOnly = p.has('on') ? new Set(p.get('on').split('|').filter(Boolean)) : null;
-  const eps = scope.endpoints;
-  $('fresh').innerHTML = `Data last updated: <b>${esc(scope.updated || 'unknown')}</b> · fetched <b>${esc((scope.generated || '').replace('T', ' ').slice(0, 16))} UTC</b>. ` +
-    `Endpoints can vary by Azure Local version; the <a href="${esc(scope.source)}">official Microsoft source</a> is authoritative.`;
-  hues = new Map([...new Set(eps.map((e) => e.component))].sort().map((c, i) => [c, Math.round((i * 137.508 + 200) % 360)]));
+  st.on = new Set(st.comps.filter((c) => (onOnly ? onOnly.has(c) : !off.has(c))));
   const known = new Set(eps.map((e) => e.id));
-  selected = new Set(known);
-  if (p.has('o')) selected = new Set(fromRanges(p.get('o')).filter((id) => known.has(id)));
-  else if (p.has('x')) fromRanges(p.get('x')).forEach((id) => selected.delete(id));
-  const opts = (vals, el, first) => { el.innerHTML = `<option value="">${first}</option>` + vals.map((v) => `<option>${esc(v)}</option>`).join(''); };
-  opts([...new Set(eps.flatMap((e) => e.requiredFor))].sort(), $('phase'), 'Required for: any');
-  $('q').value = p.get('q') || '';
-  $('phase').value = [...$('phase').options].some((o) => o.value === p.get('phase')) ? p.get('phase') : '';
-  $('arc').value = ['yes', 'no'].includes(p.get('arc')) ? p.get('arc') : '';
-  $('chips').innerHTML = '';
-  [...new Set(eps.map((e) => e.component))].sort().forEach((c) => {
-    const el = document.createElement('span');
-    el.className = (onOnly ? !onOnly.has(c) : off.has(c)) ? 'chip' : 'chip on'; el.textContent = c; el.style.setProperty('--h', hue(c));
-    el.onclick = () => { el.classList.toggle('on'); render(); };
-    el.ondblclick = () => { [...$('chips').children].forEach((x) => x.classList.toggle('on', x === el)); render(); };
-    $('chips').appendChild(el);
-  });
-  $('all').checked = true;
-  $('s-eps').textContent = eps.length;
+  st.sel = new Set(known);
+  if (p.has('o')) st.sel = new Set(fromRanges(p.get('o')).filter((id) => known.has(id)));
+  else if (p.has('x')) fromRanges(p.get('x')).forEach((id) => st.sel.delete(id));
+  st.stage = ['Deployment', 'Post deployment'].includes(p.get('phase')) ? p.get('phase') : '';
+  st.arc = ['yes', 'no'].includes(p.get('arc')) ? p.get('arc') : '';
+  // Ports sorted by how many endpoints use them; "np" in the hash lists excluded ports.
+  const freq = new Map();
+  eps.flatMap(portKeys).forEach((k) => freq.set(k, (freq.get(k) || 0) + 1));
+  st.allPorts = [...freq.keys()].sort((a, b) => freq.get(b) - freq.get(a) || parseInt(a.split('/')[1]) - parseInt(b.split('/')[1]));
+  const np = new Set((p.get('np') || '').split('.').filter(Boolean));
+  st.ports = new Set(st.allPorts.filter((k) => !np.has(k)));
+  $('q').value = p.get('q') || ''; st.q = $('q').value.toLowerCase();
+  st.closed = new Set();
+  $('fresh').innerHTML = `${eps.length} endpoints · data <b>${esc(st.scope.updated || '?')}</b> · built ${esc((st.scope.generated || '').slice(0, 10))}`;
+  if (st.scope.source) $('src').href = st.scope.source;
+  syncControls();
   render();
 }
+
+function syncControls() {
+  [...$('stage').children].forEach((b) => b.classList.toggle('on', b.dataset.v === st.stage));
+  $('gw').checked = st.arc === 'no';
+  [...$('fmt').children].forEach((b) => b.classList.toggle('on', b.dataset.v === st.fmt));
+  [...$('vendors').children].forEach((b) => b.classList.toggle('on', b.dataset.v === st.vendor));
+  $('cfg').hidden = st.fmt !== 'tf';
+}
+
+const matches = (e, skipProto) => (!st.stage || e.requiredFor.includes(st.stage)) && (!st.arc || gwOk(e) === (st.arc === 'yes')) &&
+  (skipProto || portKeys(e).some((k) => st.ports.has(k))) && (!st.q || `${e.url} ${e.component} ${e.notes}`.toLowerCase().includes(st.q));
+
+function renderFacets() {
+  const eps = st.scope.endpoints, base = eps.filter((e) => matches(e));
+  $('comps').innerHTML = st.comps.map((c) => {
+    const n = base.filter((e) => e.component === c).length;
+    return `<label class="facet ${n ? '' : 'zero'}" style="--c:${col(c)}"><input type="checkbox" data-c="${esc(c)}" ${st.on.has(c) ? 'checked' : ''}><span class="box"></span><span class="lbl" title="${esc(c)}">${esc(short(c))}</span><span class="n">${n}</span></label>`;
+  }).join('');
+  const pb = eps.filter((e) => matches(e, true));
+  $('ports').innerHTML = st.allPorts.map((k) => {
+    const [pr, p] = k.split('/'), n = pb.filter((e) => portKeys(e).includes(k)).length;
+    return `<label class="facet ${n ? '' : 'zero'}" style="--c:var(${pr === 'udp' ? '--orange' : '--blue'})"><input type="checkbox" data-p="${k}" ${st.ports.has(k) ? 'checked' : ''}><span class="box"></span>` +
+      `<span class="lbl"><span class="mono">${p}</span> <span class="pproto">${pr}</span>${PORT_NAMES[k] ? ` <span style="color:var(--faint)">${PORT_NAMES[k]}</span>` : ''}</span><span class="n">${n}</span></label>`;
+  }).join('');
+}
+
+const row = (e) => {
+  const on = st.sel.has(e.id);
+  const ver = (e.arcGateway.match(/\b\d{4}\b/) || [''])[0];
+  const gw = gwOk(e) ? `<span class="b gw" title="${esc(e.arcGateway)}">Arc GW${ver ? ` ${ver}+` : ''}</span>` : `<span class="b direct" title="${esc(e.arcGateway || 'Not supported by Arc gateway')}">Direct</span>`;
+  return `<div class="row ${on ? '' : 'off'}"><input class="ck" type="checkbox" data-id="${e.id}" ${on ? 'checked' : ''} aria-label="Include ${esc(e.url)}">
+    <div class="pcol">${e.ports.map((p) => `<span class="b port ${e.protocol}" title="${e.protocol.toUpperCase()} ${p}${PORT_NAMES[`${e.protocol}/${p}`] ? ` (${PORT_NAMES[`${e.protocol}/${p}`]})` : ''}">${p}<small>${e.protocol}</small></span>`).join('')}</div>
+    <div class="main"><div class="ep"><code>${esc(e.url)}</code>${e.wildcard ? '<span class="b wild">wildcard</span>' : ''}<button class="cp" data-copy="${esc(e.url)}" title="Copy endpoint">⧉</button></div>
+    ${e.notes ? `<div class="note">${esc(e.notes)}</div>` : ''}</div>
+    <div class="meta">${e.requiredFor.map((r) => `<span class="b ${r === 'Deployment' ? 'dep' : 'post'}">${r === 'Deployment' ? 'Deploy' : 'Post'}</span>`).join('')}${gw}</div></div>`;
+};
 
 function render() {
-  const q = $('q').value.toLowerCase(), ph = $('phase').value, arc = $('arc').value;
-  const on = new Set([...$('chips').children].filter((c) => c.classList.contains('on')).map((c) => c.textContent));
-  visible = scope.endpoints.filter((e) => on.has(e.component) && (!ph || e.requiredFor.includes(ph)) &&
-    (!arc || /^yes/i.test(e.arcGateway) === (arc === 'yes')) &&
-    (!q || `${e.url} ${e.component} ${e.notes}`.toLowerCase().includes(q)));
-  $('rows').innerHTML = visible.map((e) => `<tr><td><input type="checkbox" data-id="${e.id}" ${selected.has(e.id) ? 'checked' : ''}></td>
-    <td class="comp"><span class="dot" style="--h:${hue(e.component)}"></span>${esc(e.component)}</td>
-    <td><code>${esc(e.url)}</code><button class="cp" data-copy="${esc(e.url)}" title="Copy endpoint">⧉</button>${e.wildcard ? ' <span class="tag wild">wildcard</span>' : ''}</td>
-    <td>${e.ports.map((p) => `<span class="tag port ${e.protocol === 'udp' ? 'udp' : ''}">${e.protocol === 'udp' ? 'udp/' : ''}${p}</span>`).join('')}</td>
-    <td>${e.requiredFor.map((r) => `<span class="tag ${r === 'Deployment' ? 'dep' : 'post'}">${esc(r)}</span>`).join('')}</td>
-    <td class="hide-sm">${/^yes/i.test(e.arcGateway) ? `<span class="tag ok" title="${esc(e.arcGateway)}">Yes</span>` : `<span class="mute" title="${esc(e.arcGateway)}">${esc(e.arcGateway.split('.')[0] || '–')}</span>`}</td>
-    <td class="notes hide-sm">${esc(e.notes)}</td></tr>`).join('');
-  // Only rows that are visible (pass the filters) and ticked are included, so the counter and the Terraform match what is shown.
-  const included = visible.filter((e) => selected.has(e.id));
-  $('count').textContent = `Showing ${visible.length} of ${scope.endpoints.length} endpoints · ${included.length} selected`;
-  $('s-sel').textContent = included.length;
-  $('all').checked = visible.length > 0 && included.length === visible.length;
-  $('all').indeterminate = included.length > 0 && included.length < visible.length;
-  generate();
+  visible = st.scope.endpoints.filter((e) => matches(e) && st.on.has(e.component));
+  const groups = st.comps.map((c) => [c, visible.filter((e) => e.component === c)]).filter(([, l]) => l.length);
+  $('list').innerHTML = groups.length ? groups.map(([c, list]) => {
+    const n = list.filter((e) => st.sel.has(e.id)).length;
+    return `<div class="grp glass ${st.closed.has(c) ? 'closed' : ''}" data-g="${esc(c)}" style="--c:${col(c)}">
+      <div class="grp-h"><span class="chev">▼</span><input class="ck" type="checkbox" data-gc="${esc(c)}" ${n === list.length ? 'checked' : ''} ${n && n < list.length ? 'data-ind="1"' : ''} aria-label="Select all ${esc(c)}">
+        <b>${esc(short(c))}</b><span class="n">${n} / ${list.length}</span><span class="meter"><i style="width:${(n / list.length) * 100}%"></i></span></div>
+      <div class="rows">${list.map(row).join('')}</div></div>`;
+  }).join('') : `<div class="empty"><b>∅</b>No endpoints match these filters.</div>`;
+  document.querySelectorAll('[data-ind]').forEach((x) => (x.indeterminate = true));
+  const inc = visible.filter((e) => st.sel.has(e.id));
+  $('nShown').textContent = visible.length;
+  $('nSel').textContent = inc.length;
+  $('nDirect').textContent = inc.filter((e) => !gwOk(e)).length;
+  $('nWild').textContent = inc.filter((e) => e.wildcard).length;
+  $('outN').textContent = inc.length;
+  $('count').textContent = `${visible.length} of ${st.scope.endpoints.length} endpoints shown`;
+  $('mix').innerHTML = st.comps.map((c) => [c, inc.filter((e) => e.component === c).length]).filter(([, n]) => n)
+    .map(([c, n]) => `<i style="width:${(n / inc.length) * 100}%;background:${col(c)}" title="${esc(short(c))}: ${n}"></i>`).join('');
+  renderFacets();
+  output(inc);
 }
 
-function generate() {
+// Escaped Terraform → highlighted HTML: comments, strings, keywords, attribute names, numbers/booleans.
+const highlight = (t) => esc(t).replace(/(#.*$|\/\/.*$)|(&quot;(?:[^&]|&(?!quot;))*?&quot;)|\b(resource|variable|provider|terraform|required_providers|data|locals|output|module|for_each|dynamic|content)\b|^(\s*)([a-z_][a-z0-9_]*)(?=\s*=)|\b(\d+|true|false|null)\b/gim,
+  (m, c, s, k, ws, a, n) => c ? `<span class="t-c">${c}</span>` : s ? `<span class="t-s">${s}</span>` : k ? `<span class="t-k">${k}</span>` : a ? `${ws}<span class="t-a">${a}</span>` : `<span class="t-n">${n}</span>`);
+
+function output(inc) {
   writeHash();
-  const g = generators.find((x) => x.id === $('vendor').value);
-  $('vdesc').textContent = g.description;
-  const variant = variantsOf(g).find((v) => v.id === $('variant').value) ?? variantsOf(g)[0];
-  const eps = visible.filter((e) => selected.has(e.id));
-  $('selnote').textContent = `${eps.length} endpoints selected`;
-  const files = g.generate(eps, {
-    prefix: $('prefix').value.trim() || 'azlocal', sourceZone: $('szone').value,
-    destinationZone: $('dzone').value, sourceAddress: $('saddr').value, scope: scope.name,
-    dataUpdated: scope.updated, fetched: scope.generated, sourceUrl: scope.source, providerVersions, ...variant.options
-  });
-  $('code').innerHTML = highlight(files.map((f) => f.content).join('\n'));
-  $('fn').textContent = files.map((f) => f.filename).join(', ');
-  generate.files = files;
+  const name = st.scope.name;
+  try {
+    if (st.fmt === 'tf') {
+      const g = gen();
+      $('vdesc').textContent = g.description;
+      const variant = variantsOf(g).find((v) => v.id === $('variant').value) ?? variantsOf(g)[0];
+      out = { type: 'text/plain', files: g.generate(inc, {
+        prefix: $('prefix').value.trim() || 'azlocal', sourceZone: $('szone').value, destinationZone: $('dzone').value, sourceAddress: $('saddr').value,
+        scope: name, dataUpdated: st.scope.updated, fetched: st.scope.generated, sourceUrl: st.scope.source, providerVersions, ...variant.options }) };
+    } else if (st.fmt === 'hosts') {
+      out = { type: 'text/plain', files: [{ filename: `azure-local-${name}-hosts.txt`, content: [...new Set(inc.map((e) => e.url))].join('\n') + '\n' }] };
+    } else if (st.fmt === 'csv') {
+      out = { type: 'text/csv;charset=utf-8', bom: '\ufeff', files: [{ filename: `azure-local-${name}.csv`, content: toCsv(inc) }] };
+    } else {
+      out = { type: 'application/json', files: [{ filename: `azure-local-${name}.json`, content: toJson(st.scope, inc) }] };
+    }
+  } catch (err) {
+    out = { type: 'text/plain', files: [{ filename: 'error.txt', content: `# Could not generate output: ${err.message}` }] };
+  }
+  const text = out.files.map((f) => out.files.length > 1 ? `# ── ${f.filename} ──\n${f.content}` : f.content).join('\n');
+  $('code').innerHTML = st.fmt === 'tf' ? highlight(text) : esc(text);
+  $('fn').textContent = out.files.map((f) => f.filename).join(', ');
+  $('lines').textContent = `${text.split('\n').length} lines`;
 }
 
-$('rows').onchange = (ev) => {
-  const id = ev.target.dataset.id;
-  ev.target.checked ? selected.add(id) : selected.delete(id);
-  render();
+// Events
+const onTab = (el, fn) => (el.onclick = (ev) => { const b = ev.target.closest('button'); if (b && b.dataset.v !== undefined) fn(b.dataset.v); });
+onTab($('stage'), (v) => { st.stage = v; syncControls(); render(); });
+onTab($('fmt'), (v) => { st.fmt = v; syncControls(); render(); });
+onTab($('vendors'), (v) => { st.vendor = v; refreshVariants(); syncControls(); render(); });
+$('gw').onchange = (ev) => { st.arc = ev.target.checked ? 'no' : ''; render(); };
+$('ports').onchange = (ev) => { const p = ev.target.dataset.p; ev.target.checked ? st.ports.add(p) : st.ports.delete(p); render(); };
+$('ports').ondblclick = (ev) => { const i = ev.target.closest('.facet')?.querySelector('input'); if (i) { ev.preventDefault(); st.ports = new Set([i.dataset.p]); render(); } };
+$('pAll').onclick = () => { st.ports = st.ports.size === st.allPorts.length ? new Set() : new Set(st.allPorts); render(); };
+$('comps').onchange = (ev) => { const c = ev.target.dataset.c; ev.target.checked ? st.on.add(c) : st.on.delete(c); render(); };
+$('comps').ondblclick = (ev) => { const i = ev.target.closest('.facet')?.querySelector('input'); if (i) { ev.preventDefault(); st.on = new Set([i.dataset.c]); render(); } };
+$('cAll').onclick = () => { st.on = st.on.size === st.comps.length ? new Set() : new Set(st.comps); render(); };
+$('q').oninput = (ev) => { st.q = ev.target.value.toLowerCase(); render(); };
+$('selAll').onclick = () => { visible.forEach((e) => st.sel.add(e.id)); render(); };
+$('selNone').onclick = () => { visible.forEach((e) => st.sel.delete(e.id)); render(); };
+$('expand').onclick = (ev) => { const collapse = st.closed.size === 0; st.closed = collapse ? new Set(st.comps) : new Set(); ev.target.textContent = collapse ? 'Expand all' : 'Collapse all'; render(); };
+$('list').onclick = (ev) => {
+  const t = ev.target;
+  if (t.dataset.id) { t.checked ? st.sel.add(t.dataset.id) : st.sel.delete(t.dataset.id); return render(); }
+  if (t.dataset.gc) { visible.filter((e) => e.component === t.dataset.gc).forEach((e) => (t.checked ? st.sel.add(e.id) : st.sel.delete(e.id))); return render(); }
+  if (t.dataset.copy) { navigator.clipboard?.writeText(t.dataset.copy); return toast(`Copied ${t.dataset.copy}`); }
+  if (t.classList.contains('note')) return t.closest('.row').classList.toggle('open');
+  const h = t.closest('.grp-h');
+  if (h) { const g = h.parentElement.dataset.g; st.closed.has(g) ? st.closed.delete(g) : st.closed.add(g); h.parentElement.classList.toggle('closed'); }
 };
-$('c-all').onclick = () => { [...$('chips').children].forEach((x) => x.classList.add('on')); render(); };
-$('c-none').onclick = () => { [...$('chips').children].forEach((x) => x.classList.remove('on')); render(); };
-$('rows').onclick = (ev) => {
-  const b = ev.target.closest('.cp');
-  if (!b) return;
-  navigator.clipboard.writeText(b.dataset.copy);
-  b.textContent = '✓';
-  setTimeout(() => (b.textContent = '⧉'), 1000);
-};
-$('link').onclick = () => {
-  writeHash();
-  navigator.clipboard.writeText(location.href);
-  $('link').textContent = '✓ Link copied';
-  setTimeout(() => ($('link').textContent = '🔗 Share selection'), 1500);
-};
+$('variant').onchange = render;
+['prefix', 'saddr', 'szone', 'dzone'].forEach((id) => ($(id).oninput = render));
+$('scope').onchange = loadScope;
+$('copy').onclick = () => { navigator.clipboard?.writeText($('code').textContent); toast('Copied to clipboard'); };
+$('share').onclick = () => { writeHash(); navigator.clipboard?.writeText(location.href); toast('Share link copied'); };
+$('dl').onclick = () => out.files.forEach((f, i) => setTimeout(() => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([out.bom ?? '', f.content], { type: out.type }));
+  a.download = f.filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}, i * 250));
 $('theme').onclick = () => {
   const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
   document.documentElement.dataset.theme = next;
   window.applyIcon();
   try { localStorage.setItem('theme', next); } catch { /* storage unavailable */ }
 };
-$('all').onchange = (ev) => {
-  visible.forEach((e) => (ev.target.checked ? selected.add(e.id) : selected.delete(e.id)));
-  render();
-};
-$('q').oninput = render;
-['phase', 'arc'].forEach((id) => ($(id).onchange = render));
-$('vendor').onchange = () => { refreshVariants(); generate(); };
-$('variant').onchange = generate;
-['prefix', 'szone', 'dzone', 'saddr'].forEach((id) => ($(id).oninput = generate));
-$('scope').onchange = loadScope;
-$('copy').onclick = () => navigator.clipboard.writeText($('code').textContent);
-$('dl').onclick = () => {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([generate.files.map((x) => x.content).join('\n')], { type: 'text/plain' }));
-  a.download = generate.files[0].filename; a.click();
-};
-// Exports reflect the current selection: shown (filters applied) and ticked.
-const exportRows = () => visible.filter((e) => selected.has(e.id));
-// The BOM makes Excel read the CSV as UTF-8.
-function download(text, name, type, bom = '') {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([bom, text], { type }));
-  a.download = name; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === '/' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { ev.preventDefault(); $('q').focus(); }
+  if (ev.key === 'Escape' && document.activeElement === $('q')) { $('q').value = ''; st.q = ''; render(); }
+});
+// Shared links pasted into an open tab only change the hash; reload so the state is restored.
+window.addEventListener('hashchange', () => location.reload());
+
+// Resizable export pane; width is remembered per browser.
+{
+  const app = document.querySelector('.app'), grip = $('grip');
+  const clamp = (w) => Math.round(Math.min(Math.max(w, 360), Math.max(360, innerWidth - 640)));
+  const set = (w, save) => {
+    if (w == null) { app.style.removeProperty('--outw'); try { localStorage.removeItem('outw'); } catch { /* storage unavailable */ } return; }
+    app.style.setProperty('--outw', `${clamp(w)}px`);
+    if (save) try { localStorage.setItem('outw', String(clamp(w))); } catch { /* storage unavailable */ }
+  };
+  try { const w = +localStorage.getItem('outw'); if (w) set(w); } catch { /* storage unavailable */ }
+  let lastDown = 0;
+  grip.onpointerdown = (ev) => {
+    ev.preventDefault();
+    if (ev.timeStamp - lastDown < 350) { lastDown = 0; set(null); return; }
+    lastDown = ev.timeStamp; grip.setPointerCapture(ev.pointerId);
+    const right = app.getBoundingClientRect().right - parseFloat(getComputedStyle(app).paddingRight), x0 = ev.clientX;
+    let moved = false;
+    grip.classList.add('drag'); document.body.classList.add('resizing');
+    grip.onpointermove = (e) => { if (Math.abs(e.clientX - x0) > 2) moved = true; if (moved) set(right - e.clientX, false); };
+    grip.onpointerup = (e) => { if (moved) set(right - e.clientX, true); grip.onpointermove = grip.onpointerup = null; grip.classList.remove('drag'); document.body.classList.remove('resizing'); };
+  };
+  grip.ondblclick = () => set(null);
+  grip.onkeydown = (ev) => {
+    const d = { ArrowLeft: 24, ArrowRight: -24 }[ev.key];
+    if (d) { ev.preventDefault(); set($('grip').closest('.out').offsetWidth + d, true); }
+  };
 }
- $('csv').onclick = () => download(toCsv(exportRows()), `azure-local-${scope.name}.csv`, 'text/csv;charset=utf-8', '\ufeff');
-$('json').onclick = () => download(toJson(scope, exportRows()), `azure-local-${scope.name}.json`, 'application/json');
-document.querySelectorAll('.tab').forEach((t) => (t.onclick = () => {
-  showTab(t.dataset.t);
-  writeHash();
-}));
 await loadScope();
 </script>
 </body>
