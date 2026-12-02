@@ -120,6 +120,9 @@ jobs:
           echo "created=$(date -u +%FT%TZ)" >> "$GITHUB_OUTPUT"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "short=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
+          version=$(node -p "require('./package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "minor=${version%.*}" >> "$GITHUB_OUTPUT"
           echo "data=$(node --input-type=module -e "import { loadScopes } from './src/endpoints.js'; console.log(loadScopes().map((s) => s.updated).filter(Boolean).sort().at(-1) ?? '')")" >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-qemu-action@v4
@@ -153,11 +156,14 @@ jobs:
           push: true
           tags: |
             ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ steps.meta.outputs.version }}
+            ${{ env.IMAGE }}:${{ steps.meta.outputs.minor }}
             ${{ env.IMAGE }}:${{ steps.meta.outputs.date }}
             ${{ env.IMAGE }}:sha-${{ steps.meta.outputs.short }}
           build-args: |
             BUILD_DATE=${{ steps.meta.outputs.created }}
             VCS_REF=${{ steps.meta.outputs.sha }}
+            VERSION=${{ steps.meta.outputs.version }}
             DATA_UPDATED=${{ steps.meta.outputs.data }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

@@ -4,10 +4,14 @@ Every successful nightly run on `main` (after the export step has committed any 
 
 ```text
 ghcr.io/erikgraa/azure-local-endpoints:latest        newest build
+ghcr.io/erikgraa/azure-local-endpoints:0.9.0         newest build of tool version 0.9.0 (from package.json; data stays fresh)
+ghcr.io/erikgraa/azure-local-endpoints:0.9           newest build of any 0.9.x version
 ghcr.io/erikgraa/azure-local-endpoints:nightly       newest scheduled (nightly) build
 ghcr.io/erikgraa/azure-local-endpoints:2026-11-03    the nightly build of that day (UTC)
 ghcr.io/erikgraa/azure-local-endpoints:sha-abc1234   the exact commit
 ```
+
+Version tags move to each new build of that version, so a pinned `0.9.0` still gets current endpoint data. Use a date or `sha-*` tag for a fixed snapshot.
 
 ```powershell
 docker run -d --name azure-local-endpoints -p 8080:8080 ghcr.io/erikgraa/azure-local-endpoints:latest
