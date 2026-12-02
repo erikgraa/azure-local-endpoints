@@ -23,6 +23,7 @@ FROM docker.io/nginxinc/nginx-unprivileged:1.31.7-alpine@sha256:b5047b9b76845eac
 
 ARG BUILD_DATE=""
 ARG VCS_REF=""
+ARG VERSION=""
 ARG DATA_UPDATED=""
 
 LABEL org.opencontainers.image.title="Azure Local Endpoints" \
@@ -32,6 +33,7 @@ LABEL org.opencontainers.image.title="Azure Local Endpoints" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.created="${BUILD_DATE}" \
       org.opencontainers.image.revision="${VCS_REF}" \
+      org.opencontainers.image.version="${VERSION}" \
       dev.graa.azure-local-endpoints.data-updated="${DATA_UPDATED}" \
       dev.graa.azure-local-endpoints.disclaimer="Community-driven, unofficial tool. Not affiliated with, endorsed by, or sponsored by Microsoft. Provided as-is, without warranty."
 
