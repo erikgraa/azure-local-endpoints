@@ -7,7 +7,7 @@
 # (docker ecosystem, see .github/dependabot.yml) can propose updates for both.
 # The site is plain static files, so the build stage always runs on the build host's platform
 # (no emulation when the final image is built for several architectures).
-FROM --platform=$BUILDPLATFORM docker.io/library/node:26.14.0-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS build
+FROM --platform=$BUILDPLATFORM docker.io/library/node:26.15.0-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS build
 WORKDIR /app
 COPY package.json ./
 COPY json ./json
